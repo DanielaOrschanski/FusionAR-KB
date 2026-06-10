@@ -9,7 +9,7 @@ import { Plot } from "./Plot";
 import type { PlotParams } from "react-plotly.js";
 import type { FusionItem } from "@/lib/api";
 import { HelpTip } from "./HelpTip";
-
+import { Search } from "lucide-react";
 import { getApiBase } from "@/lib/apiBase";
 
 const PARTNERS_HELP =
