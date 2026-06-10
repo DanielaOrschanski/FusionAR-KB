@@ -1,0 +1,13 @@
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+.git
+.gitignore
+web/node_modules
+web/.next
+**/.DS_Store
+*.md
+!README.md
+.env
+.env.*
