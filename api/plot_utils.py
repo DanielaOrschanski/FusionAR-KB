@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import tempfile
 from functools import lru_cache
@@ -19,7 +20,13 @@ ARRIBA_R = Path(__file__).resolve().parent / "arriba_plot.R"
 EXONS_RDATA = Path(
     os.environ.get(
         "FUSIONAR_EXONS_RDATA",
-        "/data/exons-arriba.RData",
+        str(Path.home() / "Documentos/FusionAR-DB-tools/exons-arriba.RData"),
+    )
+)
+DRAW_SCRIPT = Path(
+    os.environ.get(
+        "FUSIONAR_DRAW_SCRIPT",
+        str(Path(__file__).resolve().parent / "draw_fusions_PROPIO.R"),
     )
 )
 
@@ -42,8 +49,11 @@ def _exons_df() -> pd.DataFrame:
 
 @lru_cache
 def _fusions_full() -> pd.DataFrame:
-    use = [c for c in PLOT_COLS if c in pd.read_csv(FUSIONS_CSV, nrows=0).columns]
-    return pd.read_csv(FUSIONS_CSV, usecols=use, low_memory=False)
+    """Event-level fusion rows for domains, events table, and ARRIBA input."""
+    if FUSIONS_CSV.is_file():
+        use = [c for c in PLOT_COLS if c in pd.read_csv(FUSIONS_CSV, nrows=0).columns]
+        return pd.read_csv(FUSIONS_CSV, usecols=use, low_memory=False)
+    return _fusions_lite()
 
 
 def external_links(g1: str, g2: str | None = None) -> dict[str, str]:
@@ -449,9 +459,16 @@ def render_arriba_png(
             **os.environ,
             "FUSIONAR_DB_ROOT": str(ROOT),
             "FUSIONAR_EXONS_RDATA": str(EXONS_RDATA),
+            "FUSIONAR_DRAW_SCRIPT": str(DRAW_SCRIPT),
             "FUSION_CSV": str(csv_path),
             "FUSION_PNG": str(png_path),
         }
+        if not DRAW_SCRIPT.is_file():
+            return None
+        if not EXONS_RDATA.is_file():
+            return None
+        if not shutil.which("Rscript"):
+            return None
         proc = subprocess.run(
             ["Rscript", str(ARRIBA_R)],
             capture_output=True,

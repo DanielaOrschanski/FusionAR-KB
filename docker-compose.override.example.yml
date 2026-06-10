@@ -1,0 +1,14 @@
+# Optional: enable ARRIBA fusion plots (requires R + Bioconductor on the API host).
+# Copy to docker-compose.override.yml and adjust paths.
+#
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#   docker compose up --build
+
+services:
+  api:
+    volumes:
+      - /path/to/FusionAR-DB-tools/exons-arriba.RData:/data/exons-arriba.RData:ro
+    environment:
+      FUSIONAR_EXONS_RDATA: /data/exons-arriba.RData
+    # For fusion plots you also need Rscript + GenomicRanges/circlize inside the API image
+    # or run the API outside Docker with: uvicorn api.main:app --port 8000

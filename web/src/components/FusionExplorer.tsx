@@ -199,26 +199,38 @@ export function FusionExplorer() {
   const [selected, setSelected] = useState<Detail | null>(null);
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   const searchGene = useCallback(async () => {
     if (!gene.trim()) return;
     setLoading(true);
     setSelected(null);
+    setDetailError(null);
     setFusionResult(null);
     const res = await fetch(`${getApiBase()}/api/gene-search?gene=${encodeURIComponent(gene.trim())}&position=${position}`);
     setGeneResult(await res.json());
     setLoading(false);
   }, [gene, position]);
 
-  async function loadDetail(g1: string, g2: string) {
+  async function loadDetail(g1: string, g2: string): Promise<boolean> {
     const res = await fetch(`${getApiBase()}/api/fusions/${encodeURIComponent(g1)}/${encodeURIComponent(g2)}`);
-    if (res.ok) setSelected(await res.json());
+    if (res.ok) {
+      setSelected(await res.json());
+      setDetailError(null);
+      return true;
+    }
+    const msg = res.status === 404
+      ? `Fusion ${g1} — ${g2} not found in catalog.`
+      : `Could not load fusion details (HTTP ${res.status}).`;
+    setDetailError(msg);
+    return false;
   }
 
   const searchFusion = useCallback(async (g5: string, g3: string) => {
     if (!g5.trim() || !g3.trim()) return;
     setLoading(true);
     setSelected(null);
+    setDetailError(null);
     setGeneResult(null);
     const res = await fetch(
       `${getApiBase()}/api/fusion-search?gene1=${encodeURIComponent(g5.trim())}&gene2=${encodeURIComponent(g3.trim())}`
@@ -226,8 +238,8 @@ export function FusionExplorer() {
     const data: FusionSearchResult = await res.json();
     setFusionResult(data);
     if (!data.empty) {
-      const dres = await fetch(`${getApiBase()}/api/fusions/${encodeURIComponent(g5.trim())}/${encodeURIComponent(g3.trim())}`);
-      if (dres.ok) setSelected(await dres.json());
+      const ok = await loadDetail(g5.trim(), g3.trim());
+      if (!ok) setDetailError((prev) => prev ?? `Could not load details for ${g5.trim()} — ${g3.trim()}.`);
     }
     setLoading(false);
   }, []);
@@ -262,6 +274,7 @@ export function FusionExplorer() {
   async function selectPair(g1: string, g2: string) {
     setDetailLoading(true);
     setSelected(null);
+    setDetailError(null);
     try {
       await loadDetail(g1, g2);
     } finally {
@@ -351,6 +364,10 @@ export function FusionExplorer() {
 
       {mode === "fusion" && fusionResult?.empty && (gene5 || gene3) && !loading && (
         <Empty msg={`No fusion found for ${gene5} (5′) — ${gene3} (3′).`} />
+      )}
+
+      {detailError && (
+        <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-800">{detailError}</div>
       )}
 
       {detailLoading && mode === "gene" && (
@@ -728,7 +745,10 @@ function FusionDetail({ detail, skipOverview = false }: { detail: Detail; skipOv
               </div>
             )}
             {plotError && !plotLoading && (
-              <p className="p-6 text-center text-sm text-red-600">No se pudo generar el fusion plot para este evento.</p>
+              <p className="p-6 text-center text-sm text-red-600">
+                Fusion plot unavailable. Requires R, exons-arriba.RData, and the draw script on the API host
+                (see README — not included in the default Docker image).
+              </p>
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

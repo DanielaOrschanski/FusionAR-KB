@@ -8,6 +8,10 @@ if (!nzchar(fusion_csv) || !nzchar(output_png)) {
 }
 
 root_db <- Sys.getenv("FUSIONAR_DB_ROOT", "/home/daniela-orschanski/Documentos/FusionAR-DB")
+draw_script <- Sys.getenv(
+  "FUSIONAR_DRAW_SCRIPT",
+  file.path(root_db, "draw_fusions_PROPIO.R")
+)
 exons_rdata <- Sys.getenv(
   "FUSIONAR_EXONS_RDATA",
   "/home/daniela-orschanski/Documentos/FusionAR-DB-tools/exons-arriba.RData"
@@ -16,7 +20,7 @@ exons_rdata <- Sys.getenv(
 path_archivos <- root_db
 options(fusionar.center_plot = TRUE)
 suppressPackageStartupMessages({
-  source(file.path(root_db, "draw_fusions_PROPIO.R"))
+  source(draw_script)
 })
 load(exons_rdata)
 
