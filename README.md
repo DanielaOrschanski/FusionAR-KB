@@ -28,7 +28,7 @@ The app reads pre-built files from `data/processed/` (~140 MB). You need them be
 **Option A — build from FusionAR-DB source** (if you have the parent data repo):
 
 ```bash
-git clone https://github.com/YOUR_ORG/fusionar-kb.git
+git clone https://github.com/DanielaOrschanski/fusionar-kb.git
 cd fusionar-kb
 
 # Place or clone FusionAR-DB so these files exist one level up, e.g.:
