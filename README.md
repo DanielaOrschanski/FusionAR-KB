@@ -1,6 +1,6 @@
 # FusionAR-KB
 
-Public knowledge base for RNA-seq gene fusions (paper-facing product). Separate from **FusionAR Clinical** (private, hospital-facing).
+Public knowledge base for RNA-seq gene fusions.
 
 ## Features
 
