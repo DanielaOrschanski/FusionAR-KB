@@ -144,7 +144,7 @@ jobs:
 
 CI can validate image builds without shipping real data (API will return errors until data is mounted).
 
-## Optional: ARRIBA fusion plots
+## Optional: Fusion Plots
 
 Per-event fusion diagrams need extra files not included in `data/processed/`:
 
@@ -183,6 +183,3 @@ Override the source directory:
 FUSIONAR_DB_ROOT=/path/to/FusionAR-DB python scripts/build_data.py
 ```
 
-## Paper scope
-
-This repository is the public KB only. Patient-level reports and QC scoring live in **FusionAR Clinical** (not included here).
