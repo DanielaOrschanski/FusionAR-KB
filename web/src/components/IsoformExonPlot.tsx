@@ -107,13 +107,14 @@ export function PartnerMatrixPlot({
   gene: string;
   position: string;
 }) {
-  if (!data.length) return <p className="p-4 text-sm text-[var(--muted)]">No partner data</p>;
-
   const partners = useMemo(() => {
     const totals = new Map<string, number>();
     data.forEach((d) => totals.set(d.partner, (totals.get(d.partner) ?? 0) + d.count));
     return Array.from(totals.keys()).sort((a, b) => (totals.get(b) ?? 0) - (totals.get(a) ?? 0));
   }, [data]);
+
+  if (!data.length) return <p className="p-4 text-sm text-[var(--muted)]">No partner data</p>;
+
   const pIndex = Object.fromEntries(partners.map((p, i) => [p, i]));
   const nPartners = partners.length;
   const leftMargin = Math.min(260, Math.max(100, ...partners.map((p) => p.length * 7)));

@@ -792,7 +792,7 @@ function BreakpointDiversityChart({ data }: { data: Array<{ breakpoint: number; 
         ...stems,
         {
           type: "scatter",
-          mode: "markers+text",
+          mode: "text+markers" as const,
           x,
           y,
           text: y.map(String),

@@ -492,7 +492,7 @@ function MetadataComparisonPanel({
         marker: { color: "#0b4f8a" },
         text: active.groups.map((g) => {
           const v = metricDef.format(g) ?? 0;
-          return metric === "events_per_sample" || metric === "mean_tfb" ? v.toFixed(2) : String(v);
+          return metric === "mean_tfb" ? v.toFixed(2) : String(v);
         }),
         textposition: "outside",
       }];

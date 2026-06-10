@@ -55,7 +55,7 @@ export function DashboardCharts({ data }: { data: DashboardData }) {
       marker: { color: "#0b4f8a" },
     }];
 
-    let codingRows = bundle.coding_counts ?? [];
+    const codingRows = bundle.coding_counts ?? [];
     let nonCodingRows = bundle.non_coding_counts ?? [];
     if (!nonCodingRows.length && bundle.high_counts?.length && codingRows.length) {
       const highBy = Object.fromEntries(bundle.high_counts.map((r) => [r.group, r.n]));
@@ -63,15 +63,6 @@ export function DashboardCharts({ data }: { data: DashboardData }) {
         group: r.group,
         n: Math.max(0, (highBy[r.group] ?? 0) - r.n),
       }));
-    } else if (!codingRows.length && bundle.protein_counts?.length) {
-      codingRows = bundle.protein_counts;
-      if (!nonCodingRows.length && bundle.high_counts?.length) {
-        const highBy = Object.fromEntries(bundle.high_counts.map((r) => [r.group, r.n]));
-        nonCodingRows = codingRows.map((r) => ({
-          group: r.group,
-          n: Math.max(0, (highBy[r.group] ?? 0) - r.n),
-        }));
-      }
     }
     const groups = Array.from(
       new Set([...codingRows.map((r) => r.group), ...nonCodingRows.map((r) => r.group)]),
